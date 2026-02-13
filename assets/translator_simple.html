@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>翻译测试 - 直接调用后端</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 { color: #333; }
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin: 10px 0;
+            padding: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #5568d3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+        .debug {
+            margin-top: 20px;
+            padding: 10px;
+            background: #e0e0e0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌐 翻译测试 - 直接调用后端</h1>
+    
+    <div>
+        <label>源语言：</label>
+        <select id="sourceLanguage">
+            <option value="中文">中文</option>
+            <option value="英文">英文</option>
+            <option value="俄语">俄语</option>
+        </select>
+    </div>
+    
+    <div>
+        <label>输入文本：</label><br>
+        <textarea id="inputText" placeholder="请输入要翻译的文本..."></textarea>
+    </div>
+    
+    <button id="translateBtn" onclick="translate()">开始翻译</button>
+    <button onclick="testBackend()">测试后端</button>
+    
+    <div id="result" class="result"></div>
+    <div id="debug" class="debug"></div>
+
+    <script>
+        const BACKEND_URL = 'http://localhost:5000/v1/chat/completions';
+        
+        function addDebug(message) {
+            const debug = document.getElementById('debug');
+            const time = new Date().toLocaleTimeString();
+            debug.innerHTML += `[${time}] ${message}\n`;
+            console.log(message);
+        }
+        
+        async function testBackend() {
+            addDebug('测试后端连接...');
+            try {
+                const response = await fetch('http://localhost:5000/health');
+                const data = await response.json();
+                addDebug(`后端测试成功: ${JSON.stringify(data)}`);
+                document.getElementById('result').innerHTML = `<span class="success">✓ 后端连接正常</span>\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                addDebug(`后端测试失败: ${error.message}`);
+                document.getElementById('result').innerHTML = `<span class="error">✗ 后端连接失败</span>\n${error.message}`;
+            }
+        }
+        
+        async function translate() {
+            const inputText = document.getElementById('inputText').value.trim();
+            const sourceLang = document.getElementById('sourceLanguage').value;
+            
+            if (!inputText) {
+                alert('请输入要翻译的文本！');
+                return;
+            }
+            
+            addDebug(`开始翻译: ${inputText} (${sourceLang})`);
+            document.getElementById('result').innerHTML = '翻译中...';
+            
+            const targetLang = sourceLang === '中文' ? '英文' : (sourceLang === '英文' ? '中文' : '英文');
+            const prompt = `请将以下${sourceLang}翻译成${targetLang}：\n\n${inputText}`;
+            const sessionId = 'test-' + Date.now();
+            
+            try {
+                addDebug(`发送请求到: ${BACKEND_URL}`);
+                
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        stream: false,
+                        session_id: sessionId
+                    })
+                });
+                
+                addDebug(`响应状态: ${response.status} ${response.statusText}`);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+                
+                const data = await response.json();
+                addDebug('收到响应');
+                
+                if (data.choices && data.choices.length > 0) {
+                    const content = data.choices[0].message.content;
+                    addDebug('翻译成功！');
+                    document.getElementById('result').innerHTML = `<span class="success">✓ 翻译成功</span>\n\n${content}`;
+                } else {
+                    throw new Error('Invalid response format');
+                }
+                
+            } catch (error) {
+                addDebug(`翻译失败: ${error.message}`);
+                document.getElementById('result').innerHTML = `<span class="error">✗ 翻译失败</span>\n\n${error.message}\n\n提示：如果看到 CORS 错误，请使用 Flask 代理版本。`;
+            }
+        }
+        
+        // 页面加载时测试后端
+        addDebug('页面加载完成');
+        testBackend();
+    </script>
+</body>
+</html>

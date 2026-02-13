@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>翻译测试</title>
+</head>
+<body>
+    <h1>翻译功能测试</h1>
+    <button onclick="testTranslation()">测试翻译</button>
+    <div id="result"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000';
+
+        async function testTranslation() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>正在测试翻译...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/v1/chat/completions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            {
+                                role: 'user',
+                                content: '请将以下中文翻译成英文：你好'
+                            }
+                        ],
+                        stream: false,
+                        session_id: 'test-session-' + Date.now()
+                    })
+                });
+
+                resultDiv.innerHTML = '<p>收到响应，状态码: ' + response.status + '</p>';
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+
+                if (data.choices && data.choices.length > 0) {
+                    resultDiv.innerHTML += '<hr><h3>翻译结果:</h3><pre>' + data.choices[0].message.content + '</pre>';
+                }
+
+            } catch (error) {
+                resultDiv.innerHTML = '<p style="color: red;">错误: ' + error.message + '</p>';
+                console.error('测试失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>

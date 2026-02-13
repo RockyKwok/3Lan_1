@@ -1,0 +1,38 @@
+# Vercel 忽略文件列表
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 虚拟环境
+venv/
+env/
+ENV/
+
+# 测试和覆盖率
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 文档和脚本
+docs/
+scripts/
+tests/
+
+# 数据和日志
+*.log
+assets/*.md
+
+# 不必要的依赖
+requirements.txt
+# 使用 requirements.vercel.txt 代替

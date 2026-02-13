@@ -1,0 +1,26 @@
+# Vercel 部署专用 - 最小化依赖
+# 只包含翻译功能必需的包
+
+# 核心 Agent 框架
+langgraph>=1.0.0
+langchain>=1.0.0
+langchain-openai>=1.0.0
+langchain-core>=1.0.0
+
+# HTTP 服务
+fastapi>=0.68.0
+uvicorn>=0.15.0
+
+# 网络请求
+requests>=2.25.0
+
+# 环境变量
+python-dotenv>=1.0.0
+
+# Coze SDK（如果需要）
+coze-coding-dev-sdk>=0.5.0
+coze-coding-utils>=0.2.0
+coze-workload-identity>=0.1.0
+
+# OpenAI
+openai>=2.0.0
