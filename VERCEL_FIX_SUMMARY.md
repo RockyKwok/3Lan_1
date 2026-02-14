@@ -7,6 +7,7 @@
 | 1 | `WARN! Due to `builds` existing...` | ⚠️ 警告 |
 | 2 | `Error: Failed to run "uv sync..."` | ❌ 错误（致命） |
 | 3 | `ERROR: Dependency "cairo" not found` | ❌ 错误（致命） |
+| 4 | `Error: Function Runtimes must have a valid version` | ❌ 错误（致命） |
 
 ---
 

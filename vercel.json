@@ -1,13 +1,3 @@
 {
-  "version": 2,
-  "buildCommand": "pip install -r requirements.vercel.txt",
-  "devCommand": "python src/main.py -m http",
-  "installCommand": "pip install -r requirements.vercel.txt",
-  "framework": "python",
-  "outputDirectory": ".",
-  "functions": {
-    "src/main.py": {
-      "runtime": "python3.10"
-    }
-  }
+  "buildCommand": "pip install -r requirements.vercel.txt"
 }

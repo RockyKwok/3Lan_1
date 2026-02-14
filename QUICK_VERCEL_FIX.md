@@ -1,10 +1,11 @@
-# 🚀 Vercel 三问题快速修复（5 分钟搞定）
+# 🚀 Vercel 四问题快速修复（5 分钟搞定）
 
-## ❌ 您遇到的三个问题
+## ❌ 您遇到的四个问题
 
 1. ⚠️ **WARNING**: builds 配置已废弃
 2. ❌ **ERROR**: uv sync 失败
 3. ❌ **ERROR**: cairo 依赖缺失
+4. ❌ **ERROR**: Function Runtimes must have a valid version
 
 ---
 
@@ -14,10 +15,22 @@
 
 | 文件 | 修复内容 |
 |------|---------|
-| `vercel.json` | ✅ 删除废弃的 builds 配置<br>✅ 指定使用 requirements.vercel.txt |
+| `vercel.json` | ✅ 删除废弃的 builds 配置<br>✅ 删除 functions 配置<br>✅ 指定使用 requirements.vercel.txt |
 | `requirements.vercel.txt` | ✅ 创建最小化依赖（避免系统依赖） |
 | `.vercelignore` | ✅ 排除不必要的文件 |
-| `VERCEL_FIX.md` | ✅ 详细修复指南 |
+| `api/index.py` | ✅ 创建 Vercel API 入口 |
+| `VERCEL_FIX.md` | ✅ 详细修复指南（前三个问题） |
+| `VERCEL_RUNTIME_FIX.md` | ✅ Function Runtimes 错误修复指南 |
+| `VERCEL_FIX_SUMMARY.md` | ✅ 详细修复总结 |
+
+### 修复的问题对照
+
+| # | 问题 | 错误信息 | 状态 |
+|---|------|---------|------|
+| 1 | builds 配置警告 | `WARN! Due to builds existing...` | ✅ 已修复 |
+| 2 | uv sync 错误 | `Error: Failed to run "uv sync..."` | ✅ 已修复 |
+| 3 | cairo 依赖缺失 | `ERROR: Dependency "cairo" not found` | ✅ 已修复 |
+| 4 | Function Runtimes 错误 | `Error: Function Runtimes must have a valid version` | ✅ 已修复 |
 
 ---
 
